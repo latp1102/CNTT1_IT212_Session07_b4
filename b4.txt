@@ -1,0 +1,121 @@
+Đáp án: B
+1. Vì sao chọn B
+Phương án B là prompt tối ưu nhất vì:
+Xác định rõ vai trò: Senior QA Engineer.
+Chỉ định công nghệ kiểm thử: JUnit 5.
+Yêu cầu Parameterized Test (@ParameterizedTest, @ValueSource).
+Bao phủ đầy đủ Edge Cases:
+null
+chuỗi rỗng
+chứa khoảng trắng
+quá ngắn (7 ký tự)
+quá dài (21 ký tự)
+thiếu chữ hoa
+thiếu chữ thường
+thiếu số
+thiếu ký tự đặc biệt
+Yêu cầu đầu ra rõ ràng: mã nguồn Java hoàn chỉnh + giải thích.
+=> Giúp AI sinh bộ test có độ bao phủ cao và đúng yêu cầu kiểm thử logic.
+2. Loại trừ các phương án khác
+Phương án A
+Nhược điểm:
+Quá chung chung.
+Không yêu cầu Parameterized Test.
+Không chỉ rõ Edge Cases.
+Dễ bỏ sót trường hợp biên.
+Phương án C
+Nhược điểm:
+Né tránh việc kiểm thử.
+Thay đổi mã nguồn thay vì viết test.
+Không đáp ứng yêu cầu unit test.
+3. Mã nguồn JUnit 5 Test Class
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
+import static org.junit.jupiter.api.Assertions.*;
+
+class PasswordValidatorTest {
+    private final PasswordValidator validator =
+            new PasswordValidator();
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Abc@1234",
+            "Password@1",
+            "Strong#2024",
+            "Test$123A"
+    })
+    void shouldAcceptValidPasswords(String password) {
+        assertTrue(validator.isValid(password));
+    }
+    @ParameterizedTest
+    @NullAndEmptySource
+    void shouldRejectNullOrEmpty(String password) {
+        assertFalse(validator.isValid(password));
+    }
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Ab@1234" // 7 ký tự
+    })
+    void shouldRejectTooShortPassword(String password) {
+        assertFalse(validator.isValid(password));
+    }
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Abcdefghijklmnopqrs@12" // 21 ký tự
+    })
+    void shouldRejectTooLongPassword(String password) {
+        assertFalse(validator.isValid(password));
+    }
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "abc@1234",
+            "password#1"
+    })
+    void shouldRejectMissingUppercase(String password) {
+        assertFalse(validator.isValid(password));
+    }
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "ABC@1234",
+            "PASSWORD#1"
+    })
+    void shouldRejectMissingLowercase(String password) {
+        assertFalse(validator.isValid(password));
+    }
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Abcdef@G",
+            "Password#A"
+    })
+    void shouldRejectMissingDigit(String password) {
+        assertFalse(validator.isValid(password));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Abc12345",
+            "Password1"
+    })
+    void shouldRejectMissingSpecialCharacter(String password) {
+        assertFalse(validator.isValid(password));
+    }
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Abc @1234",
+            "Pass word@1"
+    })
+    void shouldRejectPasswordContainingWhitespace(String password) {
+        assertFalse(validator.isValid(password));
+    }
+    @Test
+    void boundaryLengthEightCharacters() {
+        assertTrue(validator.isValid("Abc@1234"));
+    }
+    @Test
+    void boundaryLengthTwentyCharacters() {
+        assertTrue(
+                validator.isValid("Abcd@1234567890Efgh")
+        );
+    }
+}
